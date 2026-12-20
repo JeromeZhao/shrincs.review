@@ -1313,9 +1313,38 @@ def main() -> int:
         observed_blobs[f"{repo_key}:{rel_path}"] = got_blob
 
     vec_path = Path(args.vectors)
-    rows = [json.loads(ln) for ln in vec_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if vec_path.is_dir():
+        shard_files: list[Path] = []
+        primary = vec_path / "vectors.jsonl"
+        if primary.is_file():
+            shard_files.append(primary)
+        shard_files.extend(
+            sorted(
+                p for p in vec_path.iterdir()
+                if p.is_file() and p.name.startswith("vectors-") and p.name.endswith(".jsonl")
+            )
+        )
+        require(len(shard_files) > 0, f"no vectors.jsonl or vectors-*.jsonl files in {vec_path}")
+    else:
+        require(vec_path.is_file(), f"vectors path not found: {vec_path}")
+        shard_files = [vec_path]
+
+    rows: list[dict] = []
+    shard_meta: list[dict] = []
+    combined_hasher = hashlib.sha256()
+    for sf in shard_files:
+        raw = sf.read_bytes()
+        combined_hasher.update(raw)
+        sf_rows = [json.loads(ln) for ln in raw.decode("utf-8").splitlines() if ln.strip()]
+        rows.extend(sf_rows)
+        shard_meta.append({
+            "file": sf.name,
+            "rows": len(sf_rows),
+            "bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        })
     rows_by_id, cat_counts = _validate_vectors(rows)
-    vec_sha = hashlib.sha256(vec_path.read_bytes()).hexdigest()
+    vec_sha = combined_hasher.hexdigest()
 
     c_reqs, c_keys = _build_c_requests(rows)
     cpp_reqs, cpp_keys = _build_cpp_requests(rows)
@@ -1409,6 +1438,7 @@ def main() -> int:
         "task_id": "TASK-116134",
         "vectors_count": len(rows),
         "category_counts": cat_counts,
+        "vector_shards": shard_meta,
         "vectors_sha256": vec_sha,
         "pins": observed_pins,
         "verified_blobs_sha1": observed_blobs,

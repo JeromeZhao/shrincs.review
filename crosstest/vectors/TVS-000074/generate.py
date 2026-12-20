@@ -1092,22 +1092,53 @@ def generate_all() -> list[dict]:
     return rows
 
 
+SHARD_MAP = {
+    "cross_shape_grid": "vectors.jsonl",
+    "killer_pairs_m2_m4": "vectors-adrs.jsonl",
+    "index_height_isolation": "vectors-adrs.jsonl",
+    "adrs_type_word_separation": "vectors-adrs.jsonl",
+    "single_field_tamper": "vectors-tamper.jsonl",
+    "stateful_py_to_cpp_bridge": "vectors-bridge.jsonl",
+}
+SHARD_ORDER = [
+    "vectors.jsonl",
+    "vectors-adrs.jsonl",
+    "vectors-tamper.jsonl",
+    "vectors-bridge.jsonl",
+]
+MAX_FILE_BYTES = 262_144
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate TVS-000074 shrincs-vector/1 JSONL vectors.")
+    ap = argparse.ArgumentParser(description="Generate sharded TVS-000074 shrincs-vector/1 JSONL vectors.")
     ap.add_argument(
         "--out",
-        default=str(Path(__file__).resolve().parent / "vectors.jsonl"),
-        help="Output JSONL path",
+        default=str(Path(__file__).resolve().parent),
+        help="Output directory for vectors.jsonl and vectors-*.jsonl shards (each <= 262,144 bytes)",
     )
     args = ap.parse_args()
     rows = generate_all()
-    out_path = Path(args.out)
-    out_path.write_text(
-        "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in rows),
-        encoding="utf-8",
-    )
-    digest = hashlib.sha256(out_path.read_bytes()).hexdigest()
-    print(json.dumps({"rows": len(rows), "bytes": out_path.stat().st_size, "sha256": digest, "out": str(out_path)}))
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    buckets: dict[str, list[dict]] = {name: [] for name in SHARD_ORDER}
+    for r in rows:
+        buckets[SHARD_MAP[r["category"]]].append(r)
+
+    shards = []
+    for name in SHARD_ORDER:
+        shard_path = out_dir / name
+        payload = "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in buckets[name]).encode("utf-8")
+        if len(payload) > MAX_FILE_BYTES:
+            raise RuntimeError(f"shard {name} exceeds {MAX_FILE_BYTES} bytes: {len(payload)}")
+        shard_path.write_bytes(payload)
+        shards.append({
+            "file": name,
+            "rows": len(buckets[name]),
+            "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        })
+    print(json.dumps({"rows": len(rows), "total_bytes": sum(s["bytes"] for s in shards), "shards": shards, "out_dir": str(out_dir)}))
     return 0
 
 

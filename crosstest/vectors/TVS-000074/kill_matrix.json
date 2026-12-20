@@ -11,7 +11,33 @@
     "single_field_tamper": 48,
     "stateful_py_to_cpp_bridge": 64
   },
-  "vectors_sha256": "647f6ce5d11a390c2502a8f9a8123304cae952bcd8ede48420689b154cdcb12b",
+  "vector_shards": [
+    {
+      "file": "vectors.jsonl",
+      "rows": 72,
+      "bytes": 198886,
+      "sha256": "fea553d0312d42b4a75c77da34bf0c2cf87631032d22e3a654644d42ad3f320b"
+    },
+    {
+      "file": "vectors-adrs.jsonl",
+      "rows": 51,
+      "bytes": 99012,
+      "sha256": "0f75412f6db84c6e24e12b11f8c3b80b62fd1ca73a1d644ed220e0172d4421e4"
+    },
+    {
+      "file": "vectors-bridge.jsonl",
+      "rows": 64,
+      "bytes": 191671,
+      "sha256": "634583fcafca6426bc2a67fc0a6c7415952723df61c0175bb1d2fda043f6a14f"
+    },
+    {
+      "file": "vectors-tamper.jsonl",
+      "rows": 48,
+      "bytes": 80977,
+      "sha256": "48fa243cf326450aabbd2b0bc5f97732bf99f2dcd5ee7f22c4db7adb5b2bf94d"
+    }
+  ],
+  "vectors_sha256": "61bca55b5f6e9f3295fca87423157b1eb41c6e4000f1573f0b5d81817a9524dc",
   "pins": {
     "libshrincs_main": "e33b4a62a686330f68b043e1c75ff70deeb8db71",
     "libshrincs_hgrind": "db679c5747bb63d21c9f4e6859b92b4729a0b672",
