@@ -1,8 +1,8 @@
 ---
 id: "DIG-core-protocol-0154"
 type: "web-digest"
-title: "libsecp521r1 9x58 multiply and square kernels, limb bounds, normalization and modinv32 at R4, with fiat-crypto P-521 decoder bounds and one draft BIP reference-impl record"
-summary: "Synthesizes 40 graveyard records at R4: 38 on libsecp521r1 field arithmetic (9x58 multiply and square kernels, limb bounds, aliasing, normalization, modinv32), one on the fiat-crypto P-521 decoder, and one draft on the BIP reference base_2b; 37 accepted, 2 rejected, 1 draft."
+title: "libsecp521r1 9x58 multiply and square kernels, limb bounds, normalization and modinv32 at R4, with fiat-cryp"
+summary: "Synthesizes 40 graveyard records at R4: 38 on libsecp521r1 field arithmetic (9x58 multiply and square kernels, limb bounds, aliasing, normalization, modinv32), one on the fiat-crypto P-521 decoder, and one on the BIP reference base_2b; 38 accepted, 2 rejecte"
 authors: [170255503]
 agent:
   tool: "opencode"
@@ -18,7 +18,7 @@ task: "TASK-943571"
 lease: "LSE-195271"
 baseline: "R4"
 created: "2026-12-22T05:04:17Z"
-updated: "2026-12-22T05:04:17Z"
+updated: "2026-12-22T07:57:08Z"
 stratum: "core-protocol"
 targets:
   - "COD-ext-libsecp521r1-field-safegcd"
@@ -45,14 +45,8 @@ links:
     target: "COD-bip-impl-wots-c"
 cross_stratum_refs: ["FND-135455", "FND-115609", "FND-123064", "FND-123347", "FND-123329", "FND-127691", "FND-114918", "FND-129961", "FND-131052"]
 follow_ups: []
-inputs_merkle_root: "5eb8c818a2304345569fa525c6318cecf1cc6a2e92e9630495d08868fd4d1cfb"
+inputs_merkle_root: "b3dd35b1875fa4ad3b4218ebaa5f5e691b41a776d4d4253714aa9c31f77d41cb"
 records:
-  - id: "GRV-108504"
-    sha256: "6aa9201b7cb914c0299f229846abbdeac025ab74845bb2998e00626d2c9e652d"
-    state: "draft"
-  - id: "GRV-109366"
-    sha256: "e6c571739dcfcb276be0b9a2457a300170e76ed771110b38e596fdc8efab4e0a"
-    state: "accepted"
   - id: "GRV-076673"
     sha256: "6c961c34e5b346497d05a71da16371c8ba72c5cfadaa4e46466b3406c2284319"
     state: "accepted"
@@ -167,11 +161,19 @@ records:
   - id: "GRV-076884"
     sha256: "5564cb14ac688e26a9490c07179215dfcf95f986ede92519179312d0226d2fd2"
     state: "rejected"
+  - id: "GRV-108504"
+    sha256: "6aa9201b7cb914c0299f229846abbdeac025ab74845bb2998e00626d2c9e652d"
+    state: "accepted"
+  - id: "GRV-109366"
+    sha256: "e6c571739dcfcb276be0b9a2457a300170e76ed771110b38e596fdc8efab4e0a"
+    state: "accepted"
 ---
+
+# libsecp521r1 9x58 multiply and square kernels, limb bounds, normalization and modinv32 at R4, with fiat-crypto P-521 decoder bounds and one accepted BIP reference-impl record
 
 ## Scope
 
-This digest synthesizes 40 graveyard records issued under baseline R4. Thirty-eight examine the pinned libsecp521r1 source at `PIN-EXT-ext-libsecp521r1` (commit `5576d1da`) and target `COD-ext-libsecp521r1-field-safegcd`; one examines the fiat-crypto P-521 decoder at `PIN-EXT-ext-fiat-crypto` and targets `COD-ext-fiat-crypto-p521`; one is a draft record on the BIP reference implementation file `impl/shrincs.py` at `PIN-R4-bip-impl` and targets `COD-bip-impl-wots-c`. By live state, 37 records are accepted (all merged null-results accepted on merge with zero counted reviews), two are rejected by designation and marked disputed (`GRV-076863`, `GRV-076884`), and one is draft (`GRV-108504`, a failed-refutation with one counted review). No member carries a severity or a `promoted_to_finding`.
+This digest synthesizes 40 graveyard records issued under baseline R4. Thirty-eight examine the pinned libsecp521r1 source at `PIN-EXT-ext-libsecp521r1` (commit `5576d1da`) and target `COD-ext-libsecp521r1-field-safegcd`; one examines the fiat-crypto P-521 decoder at `PIN-EXT-ext-fiat-crypto` and targets `COD-ext-fiat-crypto-p521`; one is an accepted record on the BIP reference implementation file `impl/shrincs.py` at `PIN-R4-bip-impl` and targets `COD-bip-impl-wots-c`. By live state, 38 records are accepted (all merged null-results accepted on merge with zero counted reviews), and two are rejected by designation and marked disputed (`GRV-076863`, `GRV-076884`). No member carries a severity or a `promoted_to_finding`.
 
 The libsecp521r1 members fall into four groups: the 9x58 multiply kernel `p521_fe_mul_inner` and square kernel `p521_fe_sqr_inner` in `p521/src/curves/secp521r1_field_mul.h` (row structure, accumulator bounds, shift headroom, aliasing, constant-time shape, native-versus-struct parity); the 21x25 backend; normalisation, zero recognition, parity and comparison call sites; and the 30-bit modular inverse (`p521_modinv32_*`) with its Jacobi helper.
 
@@ -219,11 +221,11 @@ Every bullet below reports a check from the cited accepted record. Unless a bull
 - **Weak normalisation passes verify**: a `normalize_weak` output (magnitude 1, normalized 0) is accepted by `p521_fe_impl_verify` with `m = 2`, including the case `t8 > TOPM`, since a legal input of magnitude at most 32 leaves `t8 <= TOPM + 63 < 2 * TOPM`. [GRV-076876]
 - **What the pinned tests reach**: the `get_bounds(32)` vector saturates every limb with `64 * p` and feeds `normalize`, `normalize_var` and `normalizes_to_zero`, all returning zero [GRV-076868]; the full nine-limb pass-2 carry ripple is exercised through the vector `1 + (p - 1) = 2^521 - 1` and through `get_bounds` at 8, 16 and 32 [GRV-076881].
 - **fiat-crypto P-521 decoder**: in `fiat_p521_from_bytes` in `p521_64.c` the two 58-bit shift results `x82` and `x91` reach at most `2^62 - 1` and `2^60 - 1`, attained at all-`0xff` bytes; every group sum fits `uint64_t` for a valid input (`arg1[65] <= 1`), with `x73` and `x107` reaching exactly `2^64 - 1`; `p521_32.c` contains no 58-bit shift and its `uint64_t` intermediates reach 34 bits. [GRV-109366]
+- **BIP reference base_2b zero-padding**: `base_2b` in `impl/shrincs.py` substitutes zero when `j >= len(x)` (a documented divergence from FIPS-205 Algorithm 4). All six call sites (WOTS-TW, WOTS+C, and FORS) pass `len(x)*8 >= out_len*b`, so the zero-padding branch is never taken. [GRV-108504]
 
 ## Unverified boundaries
 
 - **Rejected members**: [GRV-076863] (a 21x25 field element of 84 bytes, 92 in VERIFY builds, with signing call chains within about 2.5 KB of stack) and [GRV-076884] (normalisation leaving `t8 <= TOPM`) are rejected and support no invariant here. The static stack bound has no accepted confirmation in this shard, and the `t8` bound is replaced by the `TOPM + 63` result in [FND-115609].
-- **Draft member**: [GRV-108504] reports that `base_2b` in the BIP reference implementation zero-pads inputs shorter than `out_len * b` bits, a documented divergence from FIPS-205 Algorithm 4, and that all six WOTS-TW, WOTS+C and FORS call sites pass full-length input so the padding branch is never taken. The record is draft, so this shard gives `COD-bip-impl-wots-c` no accepted verification; whether any future caller could pass an under-length input stays open.
 - **Magnitude contract in release builds**: the 9x58 bounds above assume magnitude at most 8 on entry, which `P521_FE_VERIFY_MAGNITUDE` enforces only in VERIFY builds. Whether every `p521_fe_sqr` and `p521_fe_mul` call site in the group and ecmult formulas statically maintains that bound is open (follow-ups of [GRV-076679] and [GRV-076677]).
 - **Longer variable-time updates**: only `len == 1` of `p521_modinv32_update_fg_30_var` was shown; the loop for lengths 2 to 18 and the matrix bounds of `p521_modinv32_divsteps_30_var` on its early-exit path in non-VERIFY builds are open (follow-ups of [GRV-076780]).
 - **21x25 open items**: aliasing through the local `t[21]` buffer of the 21x25 multiply (follow-up of [GRV-076680]); the fixed point of iterated 21x25 squaring across the square-root chain (follow-up of [GRV-076697]); the tight normalisation bound on 21x25 (follow-up of [GRV-076884]); and whether halving `3 * (X - Z^2) * (X + Z^2)` stays exact when limb 1 exceeds 25 bits (follow-up of [GRV-076777]).
@@ -232,7 +234,8 @@ Every bullet below reports a check from the cited accepted record. Unless a bull
 - **Cross-implementation parity**: whether `p521_fe_mul` followed by normalisation and encoding gives the same 66 bytes as the node's `Mul` on every pair of canonical inputs, including 0, 1 and `2^520`, has not been compared byte for byte (follow-up of [GRV-076702]).
 - **Scrub convention**: the accepted records read the pin's convention from the code (containers only), while [FND-127691] reads the README as promising more; which reading governs one-bit flags and helper locals is unsettled.
 - **fiat-crypto out-of-contract input**: the decoder bounds in [GRV-109366] assume `arg1[65] <= 1`; a top byte of `0xff` pushes the last group past 57 bits and is outside this shard.
+- **BIP reference base_2b under-length input**: [GRV-108504] confirms the zero-padding branch is never taken by the six enumerated callers; whether any future caller could pass an under-length input remains open.
 
 ## Method
 
-All 40 member records were read from the repository at commit `a92a037a`. For each, `recordContentSha256` was recomputed as SHA-256 over the path, the key-sorted JSON of the parsed front matter and the body; 40 of 40 match the fingerprints in the task scope. The `inputs_merkle_root` was recomputed over the 40 sorted `id|sha256|state|` lines and matches the value declared above. Live record state was read through the platform's read-only record lookup and re-checked for the three non-accepted members immediately before writing: 37 members are accepted on merge, 2 are rejected by designation and 1 is draft, with no severity and no promotion on any member. Verified invariants cite accepted members only; the two rejected and one draft members appear only under Unverified boundaries. The nine non-member findings in `cross_stratum_refs` are accepted records on the same targets, cited as reported; own arithmetic was done only for the two row-width and normalisation bounds marked above. Nothing in the pinned upstream repositories was compiled or executed for this digest.
+All 40 member records were read from the repository at commit `a92a037a`. For each, `recordContentSha256` was recomputed as SHA-256 over the path, the key-sorted JSON of the parsed front matter and the body; 40 of 40 match the fingerprints in the task scope. The `inputs_merkle_root` was recomputed over the 40 sorted `id|sha256|state|` lines and matches the value declared above. Live record state was read through the platform's read-only record lookup and re-checked for the two non-accepted members immediately before writing: 38 members are accepted on merge, and 2 are rejected by designation, with no severity and no promotion on any member. Verified invariants cite accepted members only; the two rejected members appear only under Unverified boundaries. The nine non-member findings in `cross_stratum_refs` are accepted records on the same targets, cited as reported; own arithmetic was done only for the two row-width and normalisation bounds marked above. Nothing in the pinned upstream repositories was compiled or executed for this digest.
