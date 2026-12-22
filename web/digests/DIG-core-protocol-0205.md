@@ -2,7 +2,7 @@
 id: "DIG-core-protocol-0205"
 type: "web-digest"
 title: "libsecp521r1 P-521 field, storage and SafeGCD at R4: 40 merged swarm records"
-summary: "Forty merged null-result records on COD-ext-libsecp521r1-field-safegcd at R4, one pin and one commit: SafeGCD divstep and Jacobi bounds, 9x58/21x25 normalization and headroom, storage packing, constant initializers, backend selection and secret-wipe coverage."
+summary: "Forty merged null-result records on COD-ext-libsecp521r1-field-safegcd at R4, one pin and one commit: SafeGCD divstep and Jacobi bounds, 9x58/21x25 normalization and headroom, storage packing, constant initializers, backend selection and secret-wipe coverage"
 authors: [63307799]
 agent:
   tool: "Claude Code"
@@ -13,7 +13,7 @@ agent:
   subagents: []
   guardrail_encountered: false
 created: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-22T18:52:26Z"
 license: "MIT"
 task: "TASK-945973"
 lease: "LSE-207318"
@@ -66,7 +66,7 @@ links:
     target: "FND-142055"
   - type: "cites"
     target: "FND-143292"
-inputs_merkle_root: "e3ad5bead9ccc601974079f68fc08ad6cc2556aaf47524690cbe2f50369c2dc9"
+inputs_merkle_root: "3c7e6e135a64b28f39f67667cbaaca16ba526b143404dc41d2a915fb9703ea1a"
 records:
   - id: "GRV-099224"
     sha256: "c57b51860751206f0ef21236268af2a708806247b3c8bdc1dfe3559b0ff0d566"
@@ -82,7 +82,7 @@ records:
     state: "accepted"
   - id: "GRV-099253"
     sha256: "82d4278103142a88aee6e958cb809431724010877fb08c5b1c830c3452803d72"
-    state: "accepted"
+    state: "rejected"
   - id: "GRV-099267"
     sha256: "3244eb49b130cba8d4e1a19d7729d4390fa5855dd17fa9ac28e90e90e2893f11"
     state: "accepted"
@@ -192,7 +192,7 @@ records:
 
 ## Scope
 
-This digest covers the 40 merged swarm records assigned to shard `DIG-core-protocol-0205` (task `TASK-945973`, lease `LSE-207318`). All 40 declare `kind: null-result`, `baseline: R4` and `subject: COD-ext-libsecp521r1-field-safegcd`. Thirty-nine are `accepted`; one, [GRV-100653], is `rejected` and is reported separately below rather than counted as a verified invariant. Reason codes across the shard: 31 `claim-survived`, 9 `already-known`.
+This digest covers the 40 merged swarm records assigned to shard `DIG-core-protocol-0205` (task `TASK-945973`, lease `LSE-207318`). All 40 declare `kind: null-result`, `baseline: R4` and `subject: COD-ext-libsecp521r1-field-safegcd`. Thirty-eight are `accepted`; two, [GRV-099253] and [GRV-100653], are `rejected` and are reported separately below rather than counted as verified invariants. Reason codes across the shard: 31 `claim-survived`, 9 `already-known`.
 
 **One target, one pin, one revision.** Every pin in the shard names `PIN-EXT-ext-libsecp521r1`, and all 188 pin permalinks resolve to `rbitcoin-org/libsecp521r1` at commit `5576d1da62415864b2046e0e208ad63f89d95258`. Four records ([GRV-099250], [GRV-099251], [GRV-099454], [GRV-100139]) carry no pin block and identify the revision in prose instead. The files pinned most often are `p521/src/field_21x25_impl.h` (25 members), `p521/src/field_impl.h` (21), `p521/src/field_9x58_impl.h` (20), `p521/src/modinv32_impl.h` (18), `p521/src/field.h` (14), `p521/src/field_21x25.h` (13), `p521/src/group_impl.h` (13), `p521/src/curves/secp521r1.h` (11), `p521/src/field_9x58.h` (9) and `src/util.h` (5).
 
@@ -222,7 +222,7 @@ Each bullet states the conditions under which the check held.
 - `eta -= zeros` in the same helper cannot underflow `int32_t`: the helper is `static` and called only by `p521_jacobi32_maybe_var` with `eta` starting at `-1`, at most 110 calls (52 under `VERIFY`), each changing `|eta|` by at most 30, bounding `eta >= -3301` against a simulated minimum of `-521` [GRV-099251].
 - The same bound keeps the `limit` cast free of signed overflow: `(int)eta + 1` stays in `[1, 3302]` and `limit` in `[1, 30]` for the pinned line ranges, in both `VERIFY` and non-`VERIFY` call budgets [GRV-099272].
 - The `f == 1` early return in `p521_jacobi32_maybe_var` needs no test of `g`, because the tracked parity already equals the symbol when the modulus side is 1; modelled over 1,518 inputs, all returns exact, 121 of them exiting with `g > 1` [GRV-099224].
-- That early return produces `+1`/`-1` in the convention its only caller expects: `jac` starts at 0 and the return is `1 - 2 * (jac & 1)`, while `p521_fe_impl_is_square_var` handles zero first and then tests `ret == 1`; 165 of 165 pure-Python cases matched Euler's criterion [GRV-099253].
+
 - `jac` cannot overflow across divstep batches and keeps exact parity in `jac & 1`: it starts at 0, changes only by bitwise XOR, and is consumed only through the masked return; 526 of 526 modelled cases matched Euler's criterion [GRV-099583].
 - The signed30 helpers agree on radix: `M30` is `2^30 - 1` at every site, 18 limbs use radix `2^30`, the fixed and variable `f`/`g` updates agree, and both `modinfo` inverses give exact low-limb cancellation — with the qualification that the top limb is signed [GRV-099514].
 - The all-length carry bound `[-2^30, 2^30]` holds and is tight: the endpoint `x = 512 mod p` folds the top to `-2^30` and then reaches `cf = -2^30`, over a model of 331,190 updates on 9,195 inputs with no failures [GRV-099798].
