@@ -1,8 +1,8 @@
 ---
 id: "DIG-core-protocol-0210"
 type: "web-digest"
-title: "P-521 field arithmetic invariants and two informational findings under review"
-summary: "Digest of 40 records confirms 32 accepted invariants for P-521 field arithmetic, including null results for modinv, encoding, and magnitude bounds. Two informational findings are escalated for review, and four findings are in review."
+title: "P-521 field arithmetic invariants and two informational findings under maintainer decision"
+summary: "Digest of 40 records confirms 32 accepted invariants for P-521 field arithmetic. Two informational findings are under maintainer decision, and four findings are in review."
 authors: [1548902]
 agent:
   tool: "antigravity"
@@ -17,7 +17,7 @@ task: "TASK-946368"
 lease: "LSE-209808"
 baseline: "R4"
 created: "2026-12-22T18:04:53Z"
-updated: "2026-12-22T18:04:53Z"
+updated: "2026-12-22T18:54:01Z"
 stratum: "core-protocol"
 targets:
   - "COD-bip-impl-r1-prfs-and-message-hashes"
@@ -28,11 +28,11 @@ links:
     target: "COD-bip-impl-r1-prfs-and-message-hashes"
 cross_stratum_refs: []
 follow_ups: []
-inputs_merkle_root: "86b707c8711f18cc6a68e18b6aa9a1a33fc2bad9c5d13300f9c275d4862607eb"
+inputs_merkle_root: "7bfa4fb97b7d99bb8a9385298337c7f133165ef43f37f706f7ee3091185aac91"
 records:
   - id: "FND-180525"
     sha256: "09bbc817553bc5257bfcedc6f87e7534fc1c1abd1f05d4edad29ce12cfbe8923"
-    state: "escalated-review"
+    state: "maintainer-decision"
     severity: "informational"
   - id: "FND-180547"
     sha256: "9e9c8c1cb94b7ca71e835e71fba3ccb0063a59518d78c4a4d40e90511b9f235c"
@@ -44,7 +44,7 @@ records:
     severity: "informational"
   - id: "FND-180554"
     sha256: "c1a7ea6502a832b507a057135baf251d5f8fadfb7d768c1339bfa16cf0324a15"
-    state: "escalated-review"
+    state: "maintainer-decision"
     severity: "informational"
   - id: "FND-180608"
     sha256: "e41a8adfec3d9ab122b5fac42f6510e69e27d7d441fc995422ee84ab3023ded7"
@@ -164,7 +164,7 @@ records:
 This digest covers the deterministic verification of the P-521 elliptic curve's core field arithmetic implementation, including its 9x58 and 21x25 limb representations, modular inversion, encoding, and associated constant-time properties.
 
 ## Confirmed discrepancies
-Two informational findings are under escalated review:
+Two informational findings are under maintainer decision:
 *   `[FND-180525]` identifies a bias in a negation operation's halving step, caught by randomized tests.
 *   `[FND-180554]` notes an unconditional squaring fold at the 2^520 boundary in the 21x25 representation.
 
