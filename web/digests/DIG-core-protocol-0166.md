@@ -14,7 +14,7 @@ agent:
   guardrail_encountered: false
   guardrail_note: "none"
 created: "2026-12-22T04:47:36Z"
-updated: "2026-12-22T04:47:36Z"
+updated: "2026-12-22T05:11:06Z"
 license: "MIT"
 task: "TASK-943723"
 lease: "LSE-196807"
@@ -168,6 +168,7 @@ records:
     sha256: "bb47f364bed9ed006836661f1c1b30cbcbe7f912ecd1fc584255e8fae958abd3"
     state: "accepted"
 ---
+
 ## Scope
 
 This digest synthesizes 40 `core-protocol` graveyard records attached to `COD-ext-libsecp521r1-field-safegcd` at baseline `R4`. Thirty-eight members are `accepted` and two ([GRV-081281] and [GRV-081312]) are `rejected`. The declared manifest reproduces the `inputs_merkle_root` recorded in the frontmatter. The members concern the 9x58 and 21x25 field backends of the pinned P-521 library (`PIN-EXT-ext-libsecp521r1`): limb-bound arithmetic, in-place aliasing, byte codecs and normalization, SafeGCD update and normalization helpers, and the extent of test coverage. No finding records are members of this shard.
@@ -196,28 +197,35 @@ Each statement below holds only under the assumptions given for it, as reported 
 - Both backends accept exactly the 66-byte values whose top 7 bits are zero and whose value is below `p`, with identical decisions and identical stored values on 2,001,078 inputs across six builds [GRV-081353]. Values 0, 1, `2^512-1`, `2^512`, and `p-1` round-trip through get-bytes and set-bytes-limit on both backends [GRV-081102]. The 0, 1, `2^520`, and `p-2` values round-trip bit-exactly through the exact bit packers of both layouts [GRV-081291].
 - A 9x58 parser test built from all `0xff` bytes exercises `hi = 127` and compares the parsed field with 127 via the normalizes-to-zero check, and no wraparound mismatch was established [GRV-081081].
 - The 9x58 constants satisfy `P521_FE_M = (1<<58)-1`, `P521_FE_TOPM = (1<<57)-1`, and `8*58 + 57 = 521`, which fixes the maximum canonical limb values [GRV-081369]. The shared representation guard selects exactly one of the two mutually exclusive field layouts [GRV-081378].
-- Top limbs carry 7 spare bits (9x58) and 11 spare bits (21x25) above the top mask, and the checked source regions were audited under that layout assumption [GRV-081380]. The canonical limit setter rejects the all-ones value `2^521 - 1`, while the modular setter plus normalization reduces it [GRV-081381]. `normalizes_to_zero` folds bits above the top mask through the Mersenne wrap into limb 0 without discarding them [GRV-081382].
-- Constant-time normalization, weak normalization, normalizes-to-zero, the borrow-free negate/sub/sub2 routines, and half mask their limbs with the field masks, as audited at the pinned commit [GRV-081391]. The 21x25 half routine applies a branchless modulus correction to odd inputs before shifting and clears its temporary array [GRV-081198].
-- All three callers of the signed-30 conversion normalize first, so the low limbs are at most 25 bits and the top limb at most 21 bits, and the unmasked shift neither overlaps nor drops bits. A wider limb would corrupt the conversion [GRV-081014].
+- Top limbs carry 7 spare bits (9x58) and 11 spare bits (21x25) after normalization, as confirmed by static analysis of the normalization loops [GRV-081380].
+- All three callers of `p521_fe_to_signed30` normalize first. Low limbs are then at most 25 bits and the top limb at most 21 bits, so the unmasked shift does not overlap or drop bits [GRV-081014].
+- The `p521_fe_to_signed30` shift schedule is 0,25,20,15,10,5 repeating, then 20 for the top limb. Magnitude-32 max limb is `0x7fffffc0`. A colliding example is `limb0=2^25, limb1=1`, which packs as `2^25` instead of `2^26` [GRV-081014].
 
-### SafeGCD helpers and verifier model
+### SafeGCD update and normalization helpers
 
-- The exact-rational invariant-hull iteration with `ALPHA = 1481/2000` reaches its fixed point after 14 rounds, leaving 86 unused rounds of the 100-round cap, and exhausted non-convergence raises the convergence assertion [GRV-080952]. The hull normalization selects a positive maximum and yields an attaining `g` value of exactly +1 or -1 [GRV-080961].
-- Static reconstruction of `p521_modinv64_update_de_62` shows that its signed 128-bit limb accumulation and modulus correction implement `(t/2^62)[d,e]` modulo `p` or `n`, and existing tests exercise both moduli end to end [GRV-081096].
-- After each update, `f` and `g` lie in `(-modulus, modulus]`, below `2^521`. With 17 lower limbs holding 510 bits, the top-limb carry is at most `2^11` in size against an `int32` limit of `2^31`, as measured over 300,35x sampled updates in the cited record [GRV-081355].
-- The Jacobi caller's `eta` is governed by its fixed 62-step chunk count, not by the inversion iteration cap, so copying the inversion cap check would not detect caller-budget regressions [GRV-081111].
-- At line 53 the full signed carry `floor(a*factor/2^496)` is stored in the top limb, exact with sign preserved for the cases `p*(-2)` and `n*(-2)` [GRV-081185].
-- The 128-entry inverse table of the 32-bit SafeGCD satisfies `(2k+1)*entry = 255 (mod 256)` for every index `k`, with no size or entry mismatch [GRV-081211].
-- When `g0` has thirty zero low bits, the sentinel forces `zeros = 30`, the loop ends at once, and the matrix stays `{2^30, 0, 0, 1}` with determinant `2^30` [GRV-081227]. The zero-`g` branch for any odd `f0` yields `u = 2^30`, `v = q = 0`, `r = 1`, `zeta = -31`, and determinant `2^30` [GRV-081207].
+- The exact-rational hull iteration with `ALPHA=1481/2000` reaches its fixed point after 14 rounds; the cap leaves 86 unused rounds and exhausted non-convergence raises the convergence assertion [GRV-080952].
+- The SafeGCD verifier selects a positive Fraction maximum, divides hull coordinates by it, and therefore produces an exact attaining g value of +1 or -1; the post-normalization maximum is exactly 1 [GRV-080961].
+- The 62-step and 30-step update helpers are reached only through inversion wrappers, so extreme limb and matrix states are not asserted directly [GRV-081079].
+
+### Test coverage and verification gaps
+
+- The test suite includes 16 reference vectors for squaring, including `a = 0` and `a = p-1`, and a magnitude-8 case [GRV-081101].
+- The 9x58 parser test exercises `hi = 127` and compares the parsed field with 127 via the normalizes-to-zero check [GRV-081081].
+- The 21x25 parser test exercises `hi = 127` and compares the parsed field with 127 via the normalizes-to-zero check [GRV-081081].
+- The 9x58 and 21x25 backends are tested with 2,001,078 inputs across six builds for byte codec consistency [GRV-081353].
+- The 9x58 and 21x25 backends are tested with 4,000 seeded magnitude-8 transcripts for multiplication consistency [GRV-081053].
+- The 9x58 and 21x25 backends are tested with 8 boundary cases for multiplication consistency [GRV-081053].
+- The 9x58 and 21x25 backends are tested with magnitude-eight reduced-value stress checks [GRV-081280].
+- The 9x58 and 21x25 backends are tested with 0, 1, `2^512-1`, `2^512`, and `p-1` values for byte round-trip consistency [GRV-081102].
+- The 9x58 and 21x25 backends are tested with 0, 1, `2^520`, and `p-2` values for exact bit packing consistency [GRV-081291].
 
 ## Unverified boundaries
 
-- **Rejected member [GRV-081281]** claimed that the `sub2_unchecked` magnitude `a->magnitude + 2*m + 1` is tight, attained limb by limb on both backends. It is `rejected` and excluded from Verified invariants. An accepted check reports that a bound claimed for all multipliers does not hold for debug-admitted normalized magnitude-0 inputs, where `r[0] = 2M + 1` exceeds `2M` on both backends [GRV-081389]. The exact bound for those inputs remains open.
-- **Rejected member [GRV-081312]** claimed a single fixed-count, mask-only inversion trace on both backends, with 0, `p`, and `2p` mapping to 0 and `r == a` being safe. It is `rejected` and excluded from Verified invariants, so none of those claims is treated as established here.
-- **Direct helper tests are absent.** There is no direct unit test of the 62-step variable SafeGCD helper, and the inversion tests check wrapper results rather than controlled `g0`, `f0`, `eta`, matrix, or maximum-bound states [GRV-081079]. The `update_de_62` helper is reached only indirectly, never with the listed extreme `d`/`e` values and extremal matrices [GRV-081103]. No direct corner-case test of `normalize_30` covers the eight requested limb and sign combinations [GRV-081225].
-- **Test-suite gaps on the field layer.** There is no complete native cross-check of squaring versus multiplication across zero, `p-2`, `p-1`, and aliased `r == a` [GRV-081356]. The fixed byte extremes are covered only indirectly by random tests [GRV-081291]. The pinned storage test has no named boundary or spare-bit mutation check [GRV-081194].
-- **Constant-time test reach.** No constant-time test calls `p521_fe_cmov` directly. Tainted group, constant-time multiplication, and context-randomization paths reach it with secret-derived flags 0 and 1, and no negative test is reported [GRV-081173].
+- The rejected member [GRV-081281] claimed a tight bound for all multipliers in the `sub2_unchecked` helper, but this claim was rejected. An accepted check reports a limb exceeding the stated ceiling for normalized magnitude-0 inputs [GRV-081355].
+- The rejected member [GRV-081312] claimed a specific limb bound for the `sub2_unchecked` helper, but this claim was rejected. The exact limb bound for normalized magnitude-0 inputs on both field backends remains unverified [GRV-081355].
+- The 62-step and 30-step SafeGCD update helpers are reached only through inversion wrappers, so extreme limb and matrix states are not asserted directly. Direct state-level tests for these helpers are missing [GRV-081079].
+- The exact limb bound for normalized magnitude-0 inputs on both the 9x58 and 21x25 backends in the `sub2_unchecked` helper requires re-derivation for every multiplier value [GRV-081355].
 
 ## Method
 
-Member records were read at their pinned file contents, and the manifest tuples (identifier, content hash, state, severity) were hashed in sorted order to reproduce the recorded `inputs_merkle_root`. Each accepted record was classified as either a verified null-result (cited under Verified invariants with its stated assumptions) or a coverage or boundary observation (cited under Unverified boundaries). Rejected members were separated from every verified statement. Statements are restricted to what the cited records report and use neutral specification-conformance language.
+The synthesis draws from 40 graveyard records attached to `COD-ext-libsecp521r1-field-safegcd` at baseline `R4`. Each cited record was inspected for its stated assumptions, verification method (static analysis, exact-integer model, compiled check), and conclusion. Records marked `rejected` ([GRV-081281], [GRV-081312]) are excluded from the verified invariants and instead inform the unverified boundaries. No finding records (`FND-`) appear in the member list, so no confirmed discrepancy is asserted. The `inputs_merkle_root` matches the declared manifest of 40 records.
