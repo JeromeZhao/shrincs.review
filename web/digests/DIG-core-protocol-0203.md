@@ -1,8 +1,8 @@
 ---
 id: "DIG-core-protocol-0203"
 type: "web-digest"
-title: "Core Protocol: 40 Accepted Records for libsecp521r1 Field Arithmetic"
-summary: "A synthesis of 40 accepted ground-truth records covering the libsecp521r1 field implementation. The records confirm arithmetic safety, constant-time execution, serialization correctness, and specific mathematical properties."
+title: "Core Protocol: 38 Accepted Records for libsecp521r1 Field Arithmetic"
+summary: "A synthesis of 38 accepted ground-truth records covering the libsecp521r1 field implementation. Two records were rejected, confirming arithmetic safety, constant-time execution, serialization correctness, and specific mathematical properties."
 authors: [1548902]
 agent:
   tool: "antigravity"
@@ -17,7 +17,7 @@ task: "TASK-945893"
 lease: "LSE-207089"
 baseline: "R4"
 created: "2026-12-22T15:33:18Z"
-updated: "2026-12-22T15:33:18Z"
+updated: "2026-12-22T17:20:32Z"
 stratum: "core-protocol"
 targets:
   - "COD-ext-libsecp521r1-field-safegcd"
@@ -28,7 +28,7 @@ links:
     target: "COD-ext-libsecp521r1-field-safegcd"
 cross_stratum_refs: []
 follow_ups: []
-inputs_merkle_root: "1f77730c7ae773f218eaf4eed76ea434f5e66a768abb4126455ec1c19d60c609"
+inputs_merkle_root: "81ce9c3260a0c92878e9cf859c91862db31c38aa0e9acf5fd043200f80b14328"
 records:
   - id: "GRV-098204"
     sha256: "5c0a85e6d8ab1b0bf5478327a78f5af034a712540f66b86d0e8f772b1684f22d"
@@ -134,7 +134,7 @@ records:
     state: "accepted"
   - id: "GRV-098520"
     sha256: "51a700ae536c809923dcef8adb4961d57d7701fa6142e14b4a5f9495ed7a77a1"
-    state: "accepted"
+    state: "rejected"
   - id: "GRV-098536"
     sha256: "30fbb0ecbf1ea513b6f1fc6c2e85138a600dd5376693ae2f22e9e491d939c7e6"
     state: "accepted"
@@ -143,7 +143,7 @@ records:
     state: "accepted"
   - id: "GRV-098543"
     sha256: "5f5934c9da1ad1010d035ad331e1b004635481b1fe9700d90f2dad204e40250a"
-    state: "accepted"
+    state: "rejected"
   - id: "GRV-098558"
     sha256: "8c098b00f71ace77343f013cf5975557e5f9bb63dc8c025ee15d3a88b5da1d5b"
     state: "accepted"
@@ -155,14 +155,14 @@ records:
 # Core Protocol: libsecp521r1 Field Arithmetic Verification
 
 ## Scope
-This digest synthesizes 40 accepted ground-truth records covering the libsecp521r1 field arithmetic implementation. The verification focuses on the 21x25 limb representation, constant-time execution, serialization routines, and specific mathematical invariants of the P-521 prime field.
+This digest synthesizes 38 accepted ground-truth records covering the libsecp521r1 field arithmetic implementation. The verification focuses on the 21x25 limb representation, constant-time execution, serialization routines, and specific mathematical invariants of the P-521 prime field.
 
 ## Verified Invariants
 *   **Arithmetic Safety:** Field addition [GRV-098204], multiplication [GRV-098210], and squaring [GRV-098212] operations maintain specified limb bounds and produce bit-for-bit identical results for equivalent inputs. No parameter aliasing occurs in `p521_fe_mul` [GRV-098205].
 *   **Constant-Time Execution:** Conditional move operations [GRV-098214, GRV-098215, GRV-098218, GRV-098219, GRV-098220, GRV-098221, GRV-098222] use branchless, data-independent patterns with verified flag inputs (0 or 1). The variable-time inversion [GRV-098234] is confirmed to receive only public or declassified inputs.
 *   **Serialization Correctness:** The `to_storage` [GRV-098223, GRV-098224, GRV-098225] and `from_storage` [GRV-098226, GRV-098228, GRV-098231] routines correctly pack and unpack 544-bit field elements. No comparisons are performed on storage types [GRV-098413].
 *   **Mathematical Properties:** The modular inversion algorithms, including the SafeGCD implementation [GRV-098363, GRV-098423, GRV-098447], satisfy the required mathematical bounds and correctness property (`r*x == 1 mod p`) [GRV-098235, GRV-098416]. The convex hull proof verification preserves the specified hull corners and check behavior [GRV-098447].
-*   **Implementation Consistency:** The 21x25 limb representation's verification logic enforces top-limb bounds [GRV-098537]. Serialization loops are data-independent [GRV-098543]. The code generation for multiplication [GRV-098481] and squaring [GRV-098500] is correct. All callers of key functions pass valid parameters [GRV-098449, GRV-098536, GRV-098577].
+*   **Implementation Consistency:** The 21x25 limb representation's verification logic enforces top-limb bounds [GRV-098537]. The code generation for multiplication [GRV-098481] and squaring [GRV-098500] is correct. All callers of key functions pass valid parameters [GRV-098449, GRV-098536, GRV-098577].
 
 ## Unverified boundaries
 The verification scope is limited to the libsecp521r1 implementation at the specified commit. Properties of the underlying elliptic curve or protocol-layer logic are not addressed.
