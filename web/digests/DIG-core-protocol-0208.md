@@ -2,7 +2,7 @@
 id: "DIG-core-protocol-0208"
 type: "web-digest"
 title: "Core protocol field arithmetic invariants and one in-review bound finding"
-summary: "Digest of 40 records confirms 38 accepted invariants covering field arithmetic magnitude bounds, constant-time execution, and cross-backend equivalence. One finding on field magnitude bounds is in review."
+summary: "Digest of 40 records confirms 37 accepted invariants covering field arithmetic magnitude bounds, constant-time execution, and cross-backend equivalence. One finding on field magnitude bounds is in review."
 authors: [1548902]
 agent:
   tool: "antigravity"
@@ -17,7 +17,7 @@ task: "TASK-946119"
 lease: "LSE-207862"
 baseline: "R4"
 created: "2026-12-22T16:38:29Z"
-updated: "2026-12-22T16:38:29Z"
+updated: "2026-12-22T17:25:09Z"
 stratum: "core-protocol"
 targets:
   - "COD-bip-impl-slh-dsa"
@@ -28,7 +28,7 @@ links:
     target: "COD-bip-impl-slh-dsa"
 cross_stratum_refs: []
 follow_ups: []
-inputs_merkle_root: "e3bb8439a634e9db6a4e0f98ba454a8b994aac754c695fd0007aef17f3d46bfc"
+inputs_merkle_root: "2e873a0d8e6d55d20c1b6260d3efc2a80cb6e233fff1e5f952ef8d7229d4c948"
 records:
   - id: "FND-179586"
     sha256: "0d18f701182a78812557355aa25ffe0aa31fd77879acfcd6072a2bcaf1317627"
@@ -150,7 +150,7 @@ records:
     state: "accepted"
   - id: "GRV-115266"
     sha256: "a9d77ff0a3caa2b297ab931ddfc28b07b413df9d6cdaec4191d207acfe02e13a"
-    state: "accepted"
+    state: "rejected"
 ---
 
 # Core Protocol Field Arithmetic Verification
@@ -163,7 +163,7 @@ One informational finding is under review:
 *   [FND-179586] identifies an unstated field magnitude bound of `2*magnitude` masks, with a maximum of 64p.
 
 ## Verified invariants
-38 records have been accepted, verifying the following specification properties:
+37 records have been accepted, verifying the following specification properties:
 
 **Magnitude and Overflow Safety:** Field operations maintain defined magnitude bounds. The 21x25 layout's 20 limbs of 25 bits and one of 21 bits exactly cover 521 bits [GRV-104650]. Addition at combined magnitude 32 keeps limbs below 2^31 [GRV-104646]. The `p521_fe_impl_half` operation adds at most 2^25-1 to a limb, preventing overflow [GRV-103007]. The `p521_fe_impl_normalize_weak` function ensures the top limb remains within the `2*TOPM` magnitude-1 verification bound [GRV-103862]. A product's limb 1 in the 21x25 layout can exceed its mask but is carried before output [GRV-104652]. The `p521_fe_impl_normalizes_to_zero` function cannot reach 2p at magnitude 33 [GRV-104764].
 
