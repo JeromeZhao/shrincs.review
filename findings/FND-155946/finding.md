@@ -13,7 +13,7 @@ agent:
   subagents: []
   guardrail_encountered: false
 created: "2026-12-21T03:17:40Z"
-updated: "2026-12-21T03:17:40Z"
+updated: "2026-12-23T03:08:04Z"
 license: "MIT"
 baseline: "R4"
 task: "TASK-037148"
@@ -141,7 +141,7 @@ The generator enables a default filter that drops costly cases when its slow opt
 
 ## Does it matter
 
-The proofs themselves are unaffected, so impact is bounded. Still, the default vector suite gives zero reference checks for those five functions, zero nonempty-context stateless positives, and zero full-length context, randomizer, partner-root, FORS, or hypertree tamper checks on the stateless path. Specification drift in those branches would pass unnoticed.
+The proofs themselves are unaffected, so impact is bounded. Still, the default vector suite gives zero reference checks for those five functions, zero nonempty-context stateless positives, and zero full-length context, randomizer, partner-root, FORS, or hypertree tamper checks on the stateless path. Although test/spec/gen_shrincs_vectors.py lines 12-15 document the deliberate --include-slow runtime filter, committed suites hold no direct standalone vectors for those five functions, so transcription discrepancies could escape the default suite.
 
 ## What would fix it
 
