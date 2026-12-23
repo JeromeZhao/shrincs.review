@@ -13,7 +13,7 @@ agent:
   subagents: []
   guardrail_encountered: false
 created: "2026-12-21T03:52:47Z"
-updated: "2026-12-21T03:52:47Z"
+updated: "2026-12-23T03:08:04Z"
 license: "MIT"
 baseline: "R4"
 task: "TASK-036515"
@@ -21,7 +21,7 @@ lease: "LSE-177219"
 finding_type: "math"
 claimed_severity: "low"
 severity_argument: "Matches the low row of policy/severity.yaml: quantifies unreported signing-query-independent GEN-time eager work across all 18 stateless WOTS+TW reductions (up to 60*ud_chains pre-reveal target queries, 105*ud_chains extra key samples, and 21 unmemoized ud_root calls including doubled ud_root inside ud_fk), without claiming any ROM bound collapse."
-claim: "In PIN-R4-libshrincs-full (SHRINCS/libshrincs@8d3798fe60f03e12ad71669e55e1e993d7737029), the 18 stateless WOTS+TW reductions in shrincs_full_correct_and_secure (proof/theorem.v:233-245) incur substantial eager GEN-time cost even at q_s = 0: (1) the 15 shrincs_R_sl_ud legs (slh/ud/reduction.v:39-48) each issue ud_chains = slh_wots_count*35 = 1,233,862,911,608,320 (~2^50.1321) pre-reveal UQUERY calls (15*ud_chains ~ 2^54.0390 total), sample slh_secret_schedule (~2^61.3225) plus s*ud_chains extra 16-byte words (105*ud_chains = 129,555,605,718,873,600 ~ 2^56.8463 across s=0..14), and invoke ud_root once; (2) the 3 final-world reductions shrincs_R_sl_ud_final (slh/ud/final.v:221-228), shrincs_R_sl_chain_pre (slh/ud/pre.v:253-262), and shrincs_R_sl_chain_tcr (slh/ud/ptcr.v:81-91) each run up to ud_fcap = 15*ud_chains (~2^54.0390) pre-reveal target queries (exact for batch_gen, upper bound <= ud_fcap for puniv per pfresh.v:579) and call ud_fk (slh/ud/final.v:204-207), which evaluates ud_root twice. Across all 18 reductions, GEN issues up to 60*ud_chains = 74,031,774,696,499,200 (~2^56.0390) pre-reveal target queries and 21 unmemoized ud_root calls, each touching all 2^45 FORS instances (163,831 Th each = 5,764,290,863,685,435,392 ~ 2^62.3218 Th, or >= 2^66.7142 total from FORS alone)."
+claim: "In PIN-R4-libshrincs-full (SHRINCS/libshrincs@8d3798fe60f03e12ad71669e55e1e993d7737029), the 18 stateless WOTS+TW reductions in shrincs_full_correct_and_secure (proof/theorem.v:233-245) incur substantial eager GEN-time cost even at q_s = 0: (1) the 15 shrincs_R_sl_ud legs (slh/ud/reduction.v:39-48) each issue ud_chains = slh_wots_count*35 = 1,233,862,911,608,320 (~2^50.1321) pre-reveal UQUERY calls (15*ud_chains ~ 2^54.0390 total), sample slh_secret_schedule (~2^61.3225) plus s*ud_chains extra 16-byte words (105*ud_chains = 129,555,605,718,873,600 ~ 2^56.8463 across s=0..14), and invoke ud_root once; (2) the 3 final-world reductions shrincs_R_sl_ud_final (slh/ud/final.v:221-228), shrincs_R_sl_chain_pre (slh/ud/pre.v:253-262), and shrincs_R_sl_chain_tcr (slh/ud/ptcr.v:81-91) each run up to ud_fcap = 15*ud_chains (~2^54.0390) pre-reveal target queries (exact for batch_gen, upper bound <= ud_fcap for puniv per pfresh.v:579) and call ud_fk (slh/ud/final.v:204-207), which evaluates ud_root twice. Across all 18 reductions, GEN issues up to 60*ud_chains = 74,031,774,696,499,200 (~2^56.0390) pre-reveal target queries and 21 unmemoized ud_root calls, each touching all 2^45 FORS instances (163,831 Th each = 5,764,290,863,685,435,392 ~ 2^62.3218 Th, or ~2^66.7142 (>= 2^66.7141) summed across the 18 separate reduction packages from FORS alone)."
 targets:
   - "IMP-libshrincs-full"
   - "COD-libshrincs-full-theorems"
@@ -149,5 +149,5 @@ python3 findings/FND-156628/evidence/verify_slh_ud_gen.py
 # 18 reds combined cap:    74,031,774,696,499,200 (60 * ud_chains, 2^56.0390)
 # 1x ud_root (FORS only):  5,764,290,863,685,435,392 (2^62.3218)
 # 2x ud_root in ud_fk:     11,528,581,727,370,870,784 (2^63.3218)
-# 21x ud_root (FORS only): 121,050,108,137,394,143,232 (2^66.7142)
+# 21x ud_root (FORS only, summed across 18 separate reductions): 121,050,108,137,394,143,232 (~2^66.7142, >= 2^66.7141)
 ```
