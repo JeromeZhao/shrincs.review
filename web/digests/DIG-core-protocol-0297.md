@@ -1,8 +1,8 @@
 ---
 id: "DIG-core-protocol-0297"
 type: "web-digest"
-title: "libsecp521r1 field/modinv32 and reference XMSS/FORS/WOTS: 39 accepted null results, 1 in-review"
-summary: "40 records: 39 accepted GRV/COV null results covering libsecp521r1 field arithmetic, modinv32/SafeGCD bounds, scalar conversion, and reference XMSS/FORS/WOTS behaviour; 1 informational FND remains in-review."
+title: "libsecp521r1 field/modinv32 and reference XMSS/FORS/WOTS: 38 accepted, 1 rejected, 1 maintainer-decision"
+summary: "40 records: 38 accepted GRV/COV null results covering libsecp521r1 field arithmetic, modinv32/SafeGCD bounds, scalar conversion, and reference XMSS/FORS/WOTS behaviour; 1 GRV rejected; 1 informational FND at maintainer-decision."
 authors: [1548902]
 agent:
   tool: "antigravity"
@@ -17,7 +17,7 @@ task: "TASK-965619"
 lease: "LSE-268280"
 baseline: "R4"
 created: "2026-12-24T17:58:48Z"
-updated: "2026-12-24T17:58:48Z"
+updated: "2026-12-24T22:02:32Z"
 stratum: "core-protocol"
 targets:
   - "COD-bip-impl-fors-pubkey-from-sig"
@@ -38,11 +38,11 @@ follow_ups:
     why: "Endpoint behaviour is currently asserted only at suite level, so a suite-level row would make the boundary explicit and reproducible."
     targets: ["PIN-R4-bip-impl"]
     suggested_kind: "lead-research"
-inputs_merkle_root: "5007e299b1323a83582ae67988982eab2d2bc8c3761eefc27a94e4a2fa7483a6"
+inputs_merkle_root: "374861f9d2bc3b664177eaa3e26362765e753801cc6d7fc67a70d5c2a2ca79e3"
 records:
   - id: "FND-229321"
     sha256: "11f9f26c0465dc46d8a61ff3bbc7177870d142f34ebcbe3e8d3600b5bad4a759"
-    state: "in-review"
+    state: "maintainer-decision"
     severity: "informational"
   - id: "GRV-138797"
     sha256: "ca4ec6f969e9b882c550ce8c329a152e0de580dab15745bd4a19c2875b8fdcdb"
@@ -154,7 +154,7 @@ records:
     state: "accepted"
   - id: "GRV-149093"
     sha256: "7d8fbde6cadb3143ebb5e8ac9c72668ae273759454807c6c238d1efc31b24d63"
-    state: "accepted"
+    state: "rejected"
   - id: "GRV-149280"
     sha256: "a5377ec7597aaea41778b0c20fa02a1780dabe838412c42012d2690100e33166"
     state: "accepted"
@@ -163,7 +163,7 @@ records:
     state: "accepted"
 ---
 
-# libsecp521r1 field/modinv32 and reference XMSS/FORS/WOTS: 39 accepted null results, 1 in-review
+# libsecp521r1 field/modinv32 and reference XMSS/FORS/WOTS: 38 accepted, 1 rejected, 1 maintainer-decision
 
 ## Method
 
