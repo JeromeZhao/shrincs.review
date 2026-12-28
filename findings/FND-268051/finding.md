@@ -5,7 +5,7 @@ title: "Tr::new and Tr::sanity_check accept non-top-level (Base::K/V/W) Tapscrip
 summary: "Unlike Descriptor::new_bare/new_sh/new_wsh/new_sh_wsh, Tr::new (src/descriptor/tr.rs:261-270) and Tr::sanity_check (L350-358) omit any Base::B check on TapTree::Leaf miniscripts, accepting Base::K/V/W leaves that are inconsistent with FromStr, finalize_mut, and Interpreter."
 authors: [1548902]
 created: "2026-12-26T09:18:15Z"
-updated: "2026-12-28T07:25:49Z"
+updated: "2026-12-28T08:37:12Z"
 license: "MIT"
 baseline: "R4"
 task: "TASK-145975"
@@ -85,6 +85,12 @@ pins:
     lines: "675-685"
     symbol: "TapTree::from_str"
     permalink: "https://github.com/shrincsnet/rust-miniscript-dev/blob/5365f5e14b8cd98ed564e226441faf93ed03565c/src/descriptor/tr.rs#L675-L685"
+  - pin: "PIN-R4-net-miniscript"
+    path: "src/descriptor/mod.rs"
+    blob: "258589b54074038be4c67f9edf8e6d81bf2ef988"
+    lines: "199-258"
+    symbol: "new_wsh"
+    permalink: "https://github.com/shrincsnet/rust-miniscript-dev/blob/5365f5e14b8cd98ed564e226441faf93ed03565c/src/descriptor/mod.rs#L199-L258"
 links:
   - type: "about"
     target: "COD-net-miniscript-descriptor-mr-satisfy"
